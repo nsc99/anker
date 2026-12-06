@@ -10,7 +10,7 @@
     in {
       devShells = forAllSystems (system: let pkgs = nixpkgs.legacyPackages.${system}; in {
         default = pkgs.mkShell {
-          packages = [ pkgs.go pkgs.gopls pkgs.delve (pkgs.lib.getBin pkgs.postgresql) ];
+          packages = [ pkgs.go pkgs.gopls pkgs.delve (pkgs.lib.getBin pkgs.postgresql) pkgs.nodejs ];
           CGO_ENABLED = "1";
           shellHook = ''
             export GOPATH="$PWD/.cache/go"
@@ -30,11 +30,12 @@
             vendorHash = "sha256-yaT6tFDjTU0Z5+gAdUx6wlJlRQRhc/N0SREvVARVzx0=";
             inherit subPackages;
             env.CGO_ENABLED = "1";
-            nativeBuildInputs = [ (pkgs.lib.getBin pkgs.postgresql) ];
+            nativeBuildInputs = [ (pkgs.lib.getBin pkgs.postgresql) pkgs.nodejs ];
             checkPhase = ''
               runHook preCheck
               bash scripts/test-postgres.sh
               go vet ./...
+              node --test internal/exporter/web/study.test.mjs
               runHook postCheck
             '';
           };
