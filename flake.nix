@@ -27,7 +27,7 @@
               root = ./.;
               fileset = pkgs.lib.fileset.unions [ ./cmd ./internal ./scripts ./go.mod ./go.sum ];
             };
-            vendorHash = "sha256-yaT6tFDjTU0Z5+gAdUx6wlJlRQRhc/N0SREvVARVzx0=";
+            vendorHash = "sha256-oqG4Nksyw6Xvant/TuOTu3Wd0wCSH4Fz1R9pBtH+rqY=";
             inherit subPackages;
             env.CGO_ENABLED = "1";
             nativeBuildInputs = [ (pkgs.lib.getBin pkgs.postgresql) pkgs.nodejs ];
