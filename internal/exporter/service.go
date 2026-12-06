@@ -170,6 +170,7 @@ func (s *Service) sync(ctx context.Context) error {
 
 func (s *Service) Handler() http.Handler {
 	mux := http.NewServeMux()
+	registerStudyPanel(mux)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"status":"ok"}`))

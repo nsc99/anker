@@ -4,6 +4,7 @@
 
 - `cmd/anker/main.go` starts the HTTP service and handles graceful shutdown.
 - `internal/exporter/` contains environment configuration, Anki protocol requests, snapshot management, statistics, and HTTP handlers.
+- `internal/exporter/web/` holds the embedded study panel (`study.html`, `study.css`, `study.mjs`) and its Node test `study.test.mjs`.
 - `internal/exporter/exporter_test.go` tests statistics and synchronization with temporary SQLite collections and a local HTTP server.
 - `flake.nix` and `flake.lock` define development tooling and the reproducible package; `go.mod` and `go.sum` pin Go dependencies.
 - `README.md` documents configuration, API behavior, and Homepage integration. `.env.example` provides configuration placeholders.

@@ -15,7 +15,7 @@ instance. It requires no Anki account or `.env` file:
 nix run .#demo
 ```
 
-Then open `http://127.0.0.1:8080/stats` or run:
+Then open `http://127.0.0.1:8080/` for the study panel, `http://127.0.0.1:8080/stats`, or run:
 
 ```sh
 curl http://127.0.0.1:8080/stats
@@ -260,6 +260,7 @@ In file mode, only run one exporter per data directory.
 
 ## API
 
+- `GET /`: the study panel (with `/study.css` and `/study.mjs`), see below.
 - `GET /stats`: statistics JSON; HTTP 503 before a valid snapshot exists.
 - `GET /activity?days=365`: daily history for an activity grid; HTTP 503
   before a valid snapshot exists. `days` defaults to 365 and accepts 1–3660;
@@ -300,7 +301,7 @@ Anker reads both legacy JSON configuration and modern configuration tables.
 
 ### Activity grid data
 
-`/activity` prepares the data for a future Anki-style study heatmap. It returns
+`/activity` feeds the study panel's heat map. It returns
 one cell per study day, oldest first, including days with zero reviews. Each
 cell has `date` (`YYYY-MM-DD`), `reviews`, and `study_time_seconds`. A UI can
 group these cells into calendar weeks and shade each cell by review count;
@@ -330,7 +331,35 @@ Example cells within the response's `days` array:
 ]
 ```
 
-## Homepage
+## Study panel
+
+`GET /` serves a self-contained page: a year of reviews as a Sunday-first heat
+map and today's study time (**0 min** in red). It loads
+`activity?days=365` relative to its own URL, so it works at the service root and
+behind a reverse proxy that strips a path prefix. It renders the last
+response saved in `localStorage` first, refreshes every minute while visible,
+and marks cached or stale data instead of showing a false zero when Anker is
+unreachable. Light and dark follow `prefers-color-scheme` (inside an iframe,
+the embedding element's `color-scheme`).
+
+The page has no authentication, like the API. To embed it in Homepage, route a
+path on Homepage's own host to Anker (for example `/anki/` with the prefix
+stripped) and add an iframe widget:
+
+```yaml
+- Study:
+    - Anki:
+        widget:
+          type: iframe
+          src: /anki/
+          classes: h-60
+          referrerPolicy: same-origin
+```
+
+The page's logic is tested with `node --test internal/exporter/web/study.test.mjs`
+(part of `nix build`).
+
+## Homepage stats widget
 
 Use the URL reachable **from Homepage's server**:
 
